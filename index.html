@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notes App</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#2563eb);color:#fff}
+.hidden{display:none!important}
+.page{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.card{width:380px;max-width:95%;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);padding:28px;border-radius:18px}
+input,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none}
+button{background:#3b82f6;color:#fff;cursor:pointer}
+#dashboard{padding:20px}
+.note{background:#1e293b;padding:10px;border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+
+<div id="welcome" class="page">
+<div class="card">
+<h1>📝 Notes App</h1>
+<button id="btnLogin">Login</button>
+<button id="btnRegister">Create Account</button>
+</div>
+</div>
+
+<div id="loginPage" class="page hidden">
+<div class="card">
+<h2>Login</h2>
+<input id="lemail" placeholder="Email">
+<input id="lpass" type="password" placeholder="Password">
+<button id="loginBtn">Login</button>
+<button id="back1">Back</button>
+</div>
+</div>
+
+<div id="registerPage" class="page hidden">
+<div class="card">
+<h2>Create Account</h2>
+<input id="rname" placeholder="Name">
+<input id="remail" placeholder="Email">
+<input id="rpass" type="password" placeholder="Password">
+<button id="registerBtn">Register</button>
+<button id="back2">Back</button>
+</div>
+</div>
+
+<div id="dashboard" class="hidden">
+<h2>Dashboard</h2>
+<button id="logoutBtn">Logout</button>
+<h3>Create Note</h3>
+<input id="title" placeholder="Title">
+<textarea id="content"></textarea>
+<button id="saveBtn">Save Note</button>
+<h3>Your Notes</h3>
+<div id="notes"></div>
+</div>
+
+<script>
+const API="https://pratice-qrzb.onrender.com";
+
+function show(name){
+document.getElementById("welcome").classList.add("hidden");
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("registerPage").classList.add("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById(name).classList.remove("hidden");
+}
+
+document.getElementById("btnLogin").onclick=()=>show("loginPage");
+document.getElementById("btnRegister").onclick=()=>show("registerPage");
+document.getElementById("back1").onclick=()=>show("welcome");
+document.getElementById("back2").onclick=()=>show("welcome");
+
+document.getElementById("registerBtn").onclick=async()=>{
+ const res=await fetch(API+"/create_user",{
+ method:"POST",
+ headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({
+  name:document.getElementById("rname").value,
+  email:document.getElementById("remail").value,
+  password:document.getElementById("rpass").value
+ })
+ });
+ alert(JSON.stringify(await res.json()));
+ show("loginPage");
+};
+
+document.getElementById("loginBtn").onclick=async()=>{
+ const form=new URLSearchParams();
+ form.append("username",document.getElementById("lemail").value);
+ form.append("password",document.getElementById("lpass").value);
+ const res=await fetch(API+"/login",{
+  method:"POST",
+  headers:{"Content-Type":"application/x-www-form-urlencoded"},
+  body:form
+ });
+ const data=await res.json();
+ if(res.ok){
+   localStorage.setItem("token",data.access_token);
+   show("dashboard");
+   loadNotes();
+ }else{
+   alert(JSON.stringify(data));
+ }
+};
+
+async function loadNotes(){
+ const box=document.getElementById("notes");
+ const t=localStorage.getItem("token");
+ try{
+  const res=await fetch(API+"/view_note",{headers:{Authorization:"Bearer "+t}});
+  const data=await res.json();
+  box.innerHTML="";
+  if(Array.isArray(data)){
+    data.forEach(n=>box.innerHTML+=`<div class="note"><b>${n.title}</b><br>${n.content}</div>`);
+  }else{
+    box.innerHTML="<pre>"+JSON.stringify(data,null,2)+"</pre>";
+  }
+ }catch(e){box.textContent=e;}
+}
+
+document.getElementById("saveBtn").onclick=async()=>{
+ const t=localStorage.getItem("token");
+ const res=await fetch(API+"/create_note",{
+ method:"POST",
+ headers:{
+  "Content-Type":"application/json",
+  "Authorization":"Bearer "+t
+ },
+ body:JSON.stringify({
+  title:document.getElementById("title").value,
+  content:document.getElementById("content").value
+ })
+ });
+ alert(JSON.stringify(await res.json()));
+ loadNotes();
+};
+
+document.getElementById("logoutBtn").onclick=()=>{
+ localStorage.removeItem("token");
+ show("welcome");
+};
+
+if(localStorage.getItem("token")){
+ show("dashboard");
+ loadNotes();
+}
+</script>
+</body>
+</html>
