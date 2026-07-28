@@ -9,10 +9,23 @@ body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#0f
 .hidden{display:none!important}
 .page{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
 .card{width:380px;max-width:95%;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);padding:28px;border-radius:18px}
-input,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none}
+input,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;font-family:inherit;box-sizing:border-box}
 button{background:#3b82f6;color:#fff;cursor:pointer}
-#dashboard{padding:20px}
-.note{background:#1e293b;padding:10px;border-radius:10px;margin:10px 0}
+#dashboard{padding:20px;max-width:600px;margin:0 auto}
+.note{background:#1e293b;padding:14px;border-radius:10px;margin:10px 0}
+.note .author{opacity:.75;font-size:13px;margin-bottom:4px}
+.note .row{display:flex;gap:10px;margin-top:10px}
+.note .row button{width:auto;padding:8px 14px;margin:0;border-radius:8px;font-size:14px}
+.btn-delete{background:#ef4444}
+.btn-edit{background:#f59e0b}
+.btn-like{background:#334155}
+.btn-like.liked{background:#ec4899}
+.likes-count{opacity:.8;font-size:13px;margin-left:6px}
+#editBar{display:none;background:#0f172a;padding:10px;border-radius:10px;margin-bottom:10px}
+#editBar.active{display:block}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+.tabs button{width:auto;flex:1;padding:10px;background:#334155}
+.tabs button.active{background:#3b82f6}
 </style>
 </head>
 <body>
@@ -39,6 +52,7 @@ button{background:#3b82f6;color:#fff;cursor:pointer}
 <div class="card">
 <h2>Create Account</h2>
 <input id="rname" placeholder="Name">
+<input id="rdisplay" placeholder="Display name">
 <input id="remail" placeholder="Email">
 <input id="rpass" type="password" placeholder="Password">
 <button id="registerBtn">Register</button>
@@ -47,18 +61,38 @@ button{background:#3b82f6;color:#fff;cursor:pointer}
 </div>
 
 <div id="dashboard" class="hidden">
-<h2>Dashboard</h2>
-<button id="logoutBtn">Logout</button>
-<h3>Create Note</h3>
-<input id="title" placeholder="Title">
-<textarea id="content"></textarea>
-<button id="saveBtn">Save Note</button>
-<h3>Your Notes</h3>
-<div id="notes"></div>
+<h2>Notes App</h2>
+<button id="logoutBtn" style="background:#475569">Logout</button>
+
+<div class="tabs">
+  <button id="tabMyNotes" class="active">My Notes</button>
+  <button id="tabExplore">Explore</button>
+</div>
+
+<div id="myNotesSection">
+  <div id="editBar">
+    <b>Editing note #<span id="editingId"></span></b>
+    <button id="cancelEditBtn" style="background:#475569">Cancel edit</button>
+  </div>
+
+  <h3 id="formTitle">Create Note</h3>
+  <input id="title" placeholder="Title">
+  <textarea id="content"></textarea>
+  <button id="saveBtn">Save Note</button>
+  <h3>Your Notes</h3>
+  <div id="notes"></div>
+</div>
+
+<div id="exploreSection" class="hidden">
+  <h3>Explore — everyone's posts</h3>
+  <div id="exploreNotes"></div>
+</div>
+
 </div>
 
 <script>
 const API="https://pratice-qrzb.onrender.com";
+let editingNoteId = null;
 
 function show(name){
 document.getElementById("welcome").classList.add("hidden");
@@ -79,6 +113,7 @@ document.getElementById("registerBtn").onclick=async()=>{
  headers:{"Content-Type":"application/json"},
  body:JSON.stringify({
   name:document.getElementById("rname").value,
+  display_name:document.getElementById("rdisplay").value,
   email:document.getElementById("remail").value,
   password:document.getElementById("rpass").value
  })
@@ -106,36 +141,180 @@ document.getElementById("loginBtn").onclick=async()=>{
  }
 };
 
+function authHeaders(extra){
+ const t=localStorage.getItem("token");
+ return Object.assign({Authorization:"Bearer "+t}, extra||{});
+}
+
+// ---- Tabs ----
+document.getElementById("tabMyNotes").onclick=()=>{
+  document.getElementById("tabMyNotes").classList.add("active");
+  document.getElementById("tabExplore").classList.remove("active");
+  document.getElementById("myNotesSection").classList.remove("hidden");
+  document.getElementById("exploreSection").classList.add("hidden");
+  loadNotes();
+};
+
+document.getElementById("tabExplore").onclick=()=>{
+  document.getElementById("tabExplore").classList.add("active");
+  document.getElementById("tabMyNotes").classList.remove("active");
+  document.getElementById("exploreSection").classList.remove("hidden");
+  document.getElementById("myNotesSection").classList.add("hidden");
+  loadExplore();
+};
+
+// ---- My Notes ----
 async function loadNotes(){
  const box=document.getElementById("notes");
- const t=localStorage.getItem("token");
  try{
-  const res=await fetch(API+"/view_note",{headers:{Authorization:"Bearer "+t}});
+  const res=await fetch(API+"/view_thoughts",{headers:authHeaders()});
   const data=await res.json();
   box.innerHTML="";
   if(Array.isArray(data)){
-    data.forEach(n=>box.innerHTML+=`<div class="note"><b>${n.title}</b><br>${n.content}</div>`);
+    data.forEach(n=>{
+    box.innerHTML += `
+    <div class="note">
+        <b>${n.title}</b><br>
+        <p>${n.content}</p>
+        <div class="row">
+          <button class="btn-like ${n.liked_by_me ? 'liked':''}" onclick="likeNote(${n.id}, false)">
+            ❤ Like<span class="likes-count">${n.likes}</span>
+          </button>
+          <button class="btn-edit" onclick="editNote(${n.id},'${(n.title||'').replace(/'/g,"\\'")}',\`${(n.content||'').replace(/`/g,'\\`')}\`)">
+            Edit
+          </button>
+          <button class="btn-delete" onclick="deleteNote(${n.id})">
+            Delete
+          </button>
+        </div>
+    </div>
+    `;
+});
   }else{
     box.innerHTML="<pre>"+JSON.stringify(data,null,2)+"</pre>";
   }
  }catch(e){box.textContent=e;}
 }
 
+// ---- Explore ----
+async function loadExplore(){
+ const box=document.getElementById("exploreNotes");
+ box.innerHTML = "Loading...";
+ try{
+    const res=await fetch(API+"/view_thoughts?all=true",{headers:authHeaders()});
+  const data=await res.json();
+  box.innerHTML="";
+  if(Array.isArray(data)){
+    if(data.length===0){ box.innerHTML="<p>No posts yet.</p>"; return; }
+    data.forEach(n=>{
+    box.innerHTML += `
+    <div class="note">
+        <div class="author">by ${n.author || "Unknown"}</div>
+        <b>${n.title}</b><br>
+        <p>${n.content}</p>
+        <div class="row">
+          <button class="btn-like ${n.liked_by_me ? 'liked':''}" onclick="likeNote(${n.id}, true)">
+            ❤ Like<span class="likes-count">${n.likes}</span>
+          </button>
+        </div>
+    </div>
+    `;
+});
+  }else{
+    box.innerHTML="<pre>"+JSON.stringify(data,null,2)+"</pre>";
+  }
+ }catch(e){box.textContent=e;}
+}
+
+async function deleteNote(id){
+    const confirmDelete = confirm("Are you sure you want to delete this note?");
+    if(!confirmDelete) return;
+
+    try{
+        const res = await fetch(API + "/delete_thought?id=" + id,{
+            method:"DELETE",
+            headers:authHeaders()
+        });
+
+        const data = await res.json();
+
+        if(res.ok){
+            alert("Note deleted successfully!");
+            loadNotes();
+        }else{
+            alert(data.detail || "Failed to delete note");
+        }
+
+    }catch(err){
+        console.error(err);
+        alert("Something went wrong.");
+    }
+}
+
+async function likeNote(id, fromExplore){
+    try{
+        const res = await fetch(API + "/like_thought/" + id,{
+            method:"POST",
+            headers:authHeaders()
+        });
+        const data = await res.json();
+        if(!res.ok){
+            alert(data.detail || "Failed to like note");
+            return;
+        }
+        if(fromExplore){ loadExplore(); } else { loadNotes(); }
+    }catch(err){
+        console.error(err);
+        alert("Something went wrong.");
+    }
+}
+
+function editNote(id, title, content){
+    editingNoteId = id;
+    document.getElementById("title").value = title;
+    document.getElementById("content").value = content;
+    document.getElementById("formTitle").textContent = "Edit Note";
+    document.getElementById("editingId").textContent = id;
+    document.getElementById("editBar").classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+}
+
+document.getElementById("cancelEditBtn").onclick=()=>{
+    editingNoteId = null;
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+    document.getElementById("formTitle").textContent = "Create Note";
+    document.getElementById("editBar").classList.remove("active");
+};
+
 document.getElementById("saveBtn").onclick=async()=>{
- const t=localStorage.getItem("token");
- const res=await fetch(API+"/create_note",{
- method:"POST",
- headers:{
-  "Content-Type":"application/json",
-  "Authorization":"Bearer "+t
- },
- body:JSON.stringify({
+ const payload = JSON.stringify({
   title:document.getElementById("title").value,
   content:document.getElementById("content").value
- })
  });
- alert(JSON.stringify(await res.json()));
- loadNotes();
+
+ let res;
+ if(editingNoteId){
+   res = await fetch(API+"/update_thought?id="+editingNoteId,{
+    method:"PUT",
+    headers:authHeaders({"Content-Type":"application/json"}),
+    body:payload
+   });
+ } else {
+   res = await fetch(API+"/create_thought",{
+    method:"POST",
+    headers:authHeaders({"Content-Type":"application/json"}),
+    body:payload
+   });
+ }
+
+ const data = await res.json();
+ alert(JSON.stringify(data));
+
+ if(res.ok){
+   document.getElementById("cancelEditBtn").onclick();
+   loadNotes();
+ }
 };
 
 document.getElementById("logoutBtn").onclick=()=>{
@@ -147,6 +326,7 @@ if(localStorage.getItem("token")){
  show("dashboard");
  loadNotes();
 }
+
 </script>
 </body>
 </html>
