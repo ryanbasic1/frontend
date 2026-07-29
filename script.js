@@ -10,7 +10,7 @@ CONFIG
 =========================================================*/
 const CONFIG = {
 
-    API_BASE: "http://127.0.0.1:8000",
+    API_BASE: "https://pratice-qrzb.onrender.com",
 
     TOKEN_KEY: "UNTOLD_ACCESS_TOKEN",
 
