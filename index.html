@@ -1,333 +1,1554 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="./assets/images/logo.png" />
-<title>Notes App</title>
-<style>
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#2563eb);color:#fff}
-.hidden{display:none!important}
-.page{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
-.card{width:380px;max-width:95%;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);padding:28px;border-radius:18px}
-input,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;font-family:inherit;box-sizing:border-box}
-button{background:#3b82f6;color:#fff;cursor:pointer}
-#dashboard{padding:20px;max-width:600px;margin:0 auto}
-.note{background:#1e293b;padding:14px;border-radius:10px;margin:10px 0}
-.note .author{opacity:.75;font-size:13px;margin-bottom:4px}
-.note .row{display:flex;gap:10px;margin-top:10px}
-.note .row button{width:auto;padding:8px 14px;margin:0;border-radius:8px;font-size:14px}
-.btn-delete{background:#ef4444}
-.btn-edit{background:#f59e0b}
-.btn-like{background:#334155}
-.btn-like.liked{background:#ec4899}
-.likes-count{opacity:.8;font-size:13px;margin-left:6px}
-#editBar{display:none;background:#0f172a;padding:10px;border-radius:10px;margin-bottom:10px}
-#editBar.active{display:block}
-.tabs{display:flex;gap:10px;margin-bottom:20px}
-.tabs button{width:auto;flex:1;padding:10px;background:#334155}
-.tabs button.active{background:#3b82f6}
-</style>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <meta name="theme-color" content="#5B6CFF">
+
+    <title>Untold • Every Thought Deserves a Home.</title>
+
+    <meta name="description"
+        content="Untold is a safe anonymous platform where people share thoughts, confessions, stories and opinions.">
+
+    <link rel="icon"
+        type="image/png"
+        href="./assets/images/logo.png">
+
+    <link rel="apple-touch-icon"
+        href="./assets/images/logo.png">
+
+    <!-- Google Font -->
+
+    <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- CSS -->
+
+    <link rel="stylesheet"
+        href="style.css">
+
+    <!-- JS -->
+
+    <script defer
+        src="script.js"></script>
+
 </head>
+
 <body>
 
-<div id="welcome" class="page">
-<div class="card">
-<h1>📝 Notes App</h1>
-<button id="btnLogin">Login</button>
-<button id="btnRegister">Create Account</button>
-</div>
-</div>
+<a href="#welcome" class="skip-link">Skip to content</a>
 
-<div id="loginPage" class="page hidden">
-<div class="card">
-<h2>Login</h2>
-<input id="lemail" placeholder="Email">
-<input id="lpass" type="password" placeholder="Password">
-<button id="loginBtn">Login</button>
-<button id="back1">Back</button>
-</div>
-</div>
+<!-- ====================================================== -->
+<!-- NAVBAR -->
+<!-- ====================================================== -->
 
-<div id="registerPage" class="page hidden">
-<div class="card">
-<h2>Create Account</h2>
-<input id="rname" placeholder="Name">
-<input id="rdisplay" placeholder="Display name">
-<input id="remail" placeholder="Email">
-<input id="rpass" type="password" placeholder="Password">
-<button id="registerBtn">Register</button>
-<button id="back2">Back</button>
-</div>
-</div>
+<header class="navbar" id="siteNavbar">
 
-<div id="dashboard" class="hidden">
-<h2>Notes App</h2>
-<button id="logoutBtn" style="background:#475569">Logout</button>
+    <div class="container nav-container">
 
-<div class="tabs">
-  <button id="tabMyNotes" class="active">My Notes</button>
-  <button id="tabExplore">Explore</button>
-</div>
+        <a href="#welcome"
+            class="logo">
 
-<div id="myNotesSection">
-  <div id="editBar">
-    <b>Editing note #<span id="editingId"></span></b>
-    <button id="cancelEditBtn" style="background:#475569">Cancel edit</button>
-  </div>
+            <img src="./assets/images/logo.png"
+                alt="Untold Logo">
 
-  <h3 id="formTitle">Create Note</h3>
-  <input id="title" placeholder="Title">
-  <textarea id="content"></textarea>
-  <button id="saveBtn">Save Note</button>
-  <h3>Your Notes</h3>
-  <div id="notes"></div>
-</div>
+            <span>Untold</span>
 
-<div id="exploreSection" class="hidden">
-  <h3>Explore — everyone's posts</h3>
-  <div id="exploreNotes"></div>
-</div>
+        </a>
 
-</div>
+        <nav class="desktop-nav" aria-label="Primary">
 
-<script>
-const API="https://pratice-qrzb.onrender.com";
-let editingNoteId = null;
+            <a href="#features">
+                Features
+            </a>
 
-function show(name){
-document.getElementById("welcome").classList.add("hidden");
-document.getElementById("loginPage").classList.add("hidden");
-document.getElementById("registerPage").classList.add("hidden");
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById(name).classList.remove("hidden");
-}
+            <a href="#preview">
+                Explore
+            </a>
 
-document.getElementById("btnLogin").onclick=()=>show("loginPage");
-document.getElementById("btnRegister").onclick=()=>show("registerPage");
-document.getElementById("back1").onclick=()=>show("welcome");
-document.getElementById("back2").onclick=()=>show("welcome");
+            <a href="#about">
+                About
+            </a>
 
-document.getElementById("registerBtn").onclick=async()=>{
- const res=await fetch(API+"/create_user",{
- method:"POST",
- headers:{"Content-Type":"application/json"},
- body:JSON.stringify({
-  name:document.getElementById("rname").value,
-  display_name:document.getElementById("rdisplay").value,
-  email:document.getElementById("remail").value,
-  password:document.getElementById("rpass").value
- })
- });
- alert(JSON.stringify(await res.json()));
- show("loginPage");
-};
+        </nav>
 
-document.getElementById("loginBtn").onclick=async()=>{
- const form=new URLSearchParams();
- form.append("username",document.getElementById("lemail").value);
- form.append("password",document.getElementById("lpass").value);
- const res=await fetch(API+"/login",{
-  method:"POST",
-  headers:{"Content-Type":"application/x-www-form-urlencoded"},
-  body:form
- });
- const data=await res.json();
- if(res.ok){
-   localStorage.setItem("token",data.access_token);
-   show("dashboard");
-   loadNotes();
- }else{
-   alert(JSON.stringify(data));
- }
-};
+        <div class="nav-actions">
 
-function authHeaders(extra){
- const t=localStorage.getItem("token");
- return Object.assign({Authorization:"Bearer "+t}, extra||{});
-}
+            <button id="themeToggle"
+                class="icon-btn"
+                type="button"
+                aria-label="Toggle dark mode">
 
-// ---- Tabs ----
-document.getElementById("tabMyNotes").onclick=()=>{
-  document.getElementById("tabMyNotes").classList.add("active");
-  document.getElementById("tabExplore").classList.remove("active");
-  document.getElementById("myNotesSection").classList.remove("hidden");
-  document.getElementById("exploreSection").classList.add("hidden");
-  loadNotes();
-};
+                <i class="fa-solid fa-moon"></i>
 
-document.getElementById("tabExplore").onclick=()=>{
-  document.getElementById("tabExplore").classList.add("active");
-  document.getElementById("tabMyNotes").classList.remove("active");
-  document.getElementById("exploreSection").classList.remove("hidden");
-  document.getElementById("myNotesSection").classList.add("hidden");
-  loadExplore();
-};
+            </button>
 
-// ---- My Notes ----
-async function loadNotes(){
- const box=document.getElementById("notes");
- try{
-  const res=await fetch(API+"/view_thoughts",{headers:authHeaders()});
-  const data=await res.json();
-  box.innerHTML="";
-  if(Array.isArray(data)){
-    data.forEach(n=>{
-    box.innerHTML += `
-    <div class="note">
-        <b>${n.title}</b><br>
-        <p>${n.content}</p>
-        <div class="row">
-          <button class="btn-like ${n.liked_by_me ? 'liked':''}" onclick="likeNote(${n.id}, false)">
-            ❤ Like<span class="likes-count">${n.likes}</span>
-          </button>
-          <button class="btn-edit" onclick="editNote(${n.id},'${(n.title||'').replace(/'/g,"\\'")}',\`${(n.content||'').replace(/`/g,'\\`')}\`)">
-            Edit
-          </button>
-          <button class="btn-delete" onclick="deleteNote(${n.id})">
-            Delete
-          </button>
+            <button id="btnLogin"
+                class="ghost-btn"
+                type="button">
+
+                Login
+
+            </button>
+
+            <button id="btnRegister"
+                class="primary-btn"
+                type="button">
+
+                Get Started
+
+            </button>
+
+            <button class="mobile-menu-btn"
+                type="button"
+                aria-label="Toggle menu"
+                aria-expanded="false">
+
+                <i class="fa-solid fa-bars"></i>
+
+            </button>
+
         </div>
-    </div>
-    `;
-});
-  }else{
-    box.innerHTML="<pre>"+JSON.stringify(data,null,2)+"</pre>";
-  }
- }catch(e){box.textContent=e;}
-}
 
-// ---- Explore ----
-async function loadExplore(){
- const box=document.getElementById("exploreNotes");
- box.innerHTML = "Loading...";
- try{
-    const res=await fetch(API+"/view_thoughts?all=true",{headers:authHeaders()});
-  const data=await res.json();
-  box.innerHTML="";
-  if(Array.isArray(data)){
-    if(data.length===0){ box.innerHTML="<p>No posts yet.</p>"; return; }
-    data.forEach(n=>{
-    box.innerHTML += `
-    <div class="note">
-        <div class="author">by ${n.author || "Unknown"}</div>
-        <b>${n.title}</b><br>
-        <p>${n.content}</p>
-        <div class="row">
-          <button class="btn-like ${n.liked_by_me ? 'liked':''}" onclick="likeNote(${n.id}, true)">
-            ❤ Like<span class="likes-count">${n.likes}</span>
-          </button>
+    </div>
+
+</header>
+
+<!-- ====================================================== -->
+<!-- MOBILE MENU -->
+<!-- ====================================================== -->
+
+<div class="mobile-menu">
+
+    <a href="#features">
+        Features
+    </a>
+
+    <a href="#preview">
+        Explore
+    </a>
+
+    <a href="#about">
+        About
+    </a>
+
+    <div class="mobile-menu-actions">
+
+        <button id="mobileLoginBtn" class="ghost-btn" type="button">
+            Login
+        </button>
+
+        <button id="mobileRegisterBtn" class="primary-btn" type="button">
+            Get Started
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mobile-menu-backdrop"></div>
+
+<!-- ====================================================== -->
+<!-- HERO -->
+<!-- ====================================================== -->
+
+<section id="welcome"
+    class="hero">
+
+    <div class="container hero-grid">
+
+        <!-- LEFT -->
+
+        <div class="hero-content">
+
+            <span class="hero-badge">
+
+                💭 Anonymous • Safe • Honest
+
+            </span>
+
+            <h1>
+
+                Every Thought
+
+                <br>
+
+                Deserves a Home.
+
+            </h1>
+
+            <p>
+
+                Untold is a warm and welcoming place where people
+                anonymously share thoughts,
+                confessions,
+                opinions,
+                dreams,
+                stories,
+                and moments that deserve to be heard.
+
+            </p>
+
+            <div class="hero-buttons">
+
+                <button id="heroStart"
+                    class="primary-btn"
+                    type="button">
+
+                    Share Your Thought
+
+                </button>
+
+                <a href="#preview"
+                    class="secondary-btn">
+
+                    Explore Thoughts
+
+                </a>
+
+            </div>
+
+            <div class="hero-stats">
+
+                <div>
+
+                    <h2>
+
+                        100%
+
+                    </h2>
+
+                    <span>
+
+                        Anonymous
+
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <h2>
+
+                        ∞
+
+                    </h2>
+
+                    <span>
+
+                        Thoughts
+
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <h2>
+
+                        ❤️
+
+                    </h2>
+
+                    <span>
+
+                        Community
+
+                    </span>
+
+                </div>
+
+            </div>
+
         </div>
+
+        <!-- RIGHT -->
+
+        <div class="hero-showcase">
+
+            <div class="floating-card">
+
+                <div class="card-head">
+
+                    <img src="./assets/images/logo.png" alt="">
+
+                    <span>
+
+                        Untold
+
+                    </span>
+
+                </div>
+
+                <h3>
+
+                    I wish people asked
+
+                    "How are you really doing?"
+
+                </h3>
+
+                <p>
+
+                    Sometimes we're surrounded by people,
+
+                    but still feel completely alone.
+
+                    I just wanted someone to genuinely listen.
+
+                </p>
+
+                <div class="card-footer">
+
+                    <span>
+
+                        ❤️ 1,482
+
+                    </span>
+
+                    <span>
+
+                        3 mins ago
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="floating-card small">
+
+                <h4>
+
+                    🌸 Kindness starts
+
+                    with listening.
+
+                </h4>
+
+            </div>
+
+            <div class="floating-card small right">
+
+                <h4>
+
+                    💭
+
+                    Every voice matters.
+
+                </h4>
+
+            </div>
+
+        </div>
+
     </div>
-    `;
-});
-  }else{
-    box.innerHTML="<pre>"+JSON.stringify(data,null,2)+"</pre>";
-  }
- }catch(e){box.textContent=e;}
-}
 
-async function deleteNote(id){
-    const confirmDelete = confirm("Are you sure you want to delete this note?");
-    if(!confirmDelete) return;
+</section>
 
-    try{
-        const res = await fetch(API + "/delete_thought?id=" + id,{
-            method:"DELETE",
-            headers:authHeaders()
-        });
+<!-- ====================================================== -->
+<!-- FEATURES -->
+<!-- ====================================================== -->
 
-        const data = await res.json();
+<section id="features" class="features">
 
-        if(res.ok){
-            alert("Note deleted successfully!");
-            loadNotes();
-        }else{
-            alert(data.detail || "Failed to delete note");
-        }
+    <div class="container">
 
-    }catch(err){
-        console.error(err);
-        alert("Something went wrong.");
-    }
-}
+        <div class="section-header">
 
-async function likeNote(id, fromExplore){
-    try{
-        const res = await fetch(API + "/like_thought/" + id,{
-            method:"POST",
-            headers:authHeaders()
-        });
-        const data = await res.json();
-        if(!res.ok){
-            alert(data.detail || "Failed to like note");
-            return;
-        }
-        if(fromExplore){ loadExplore(); } else { loadNotes(); }
-    }catch(err){
-        console.error(err);
-        alert("Something went wrong.");
-    }
-}
+            <span class="section-tag">
 
-function editNote(id, title, content){
-    editingNoteId = id;
-    document.getElementById("title").value = title;
-    document.getElementById("content").value = content;
-    document.getElementById("formTitle").textContent = "Edit Note";
-    document.getElementById("editingId").textContent = id;
-    document.getElementById("editBar").classList.add("active");
-    window.scrollTo({top:0, behavior:"smooth"});
-}
+                WHY UNTOLD
 
-document.getElementById("cancelEditBtn").onclick=()=>{
-    editingNoteId = null;
-    document.getElementById("title").value = "";
-    document.getElementById("content").value = "";
-    document.getElementById("formTitle").textContent = "Create Note";
-    document.getElementById("editBar").classList.remove("active");
-};
+            </span>
 
-document.getElementById("saveBtn").onclick=async()=>{
- const payload = JSON.stringify({
-  title:document.getElementById("title").value,
-  content:document.getElementById("content").value
- });
+            <h2>
 
- let res;
- if(editingNoteId){
-   res = await fetch(API+"/update_thought?id="+editingNoteId,{
-    method:"PUT",
-    headers:authHeaders({"Content-Type":"application/json"}),
-    body:payload
-   });
- } else {
-   res = await fetch(API+"/create_thought",{
-    method:"POST",
-    headers:authHeaders({"Content-Type":"application/json"}),
-    body:payload
-   });
- }
+                A Home For Every Untold Story.
 
- const data = await res.json();
- alert(JSON.stringify(data));
+            </h2>
 
- if(res.ok){
-   document.getElementById("cancelEditBtn").onclick();
-   loadNotes();
- }
-};
+            <p>
 
-document.getElementById("logoutBtn").onclick=()=>{
- localStorage.removeItem("token");
- show("welcome");
-};
+                Whether it's a late-night thought, a secret you've never shared,
+                or an opinion you couldn't say aloud —
+                Untold gives your voice a safe place to exist.
 
-if(localStorage.getItem("token")){
- show("dashboard");
- loadNotes();
-}
+            </p>
 
-</script>
+        </div>
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="fa-solid fa-user-secret"></i>
+
+                </div>
+
+                <h3>
+
+                    Anonymous
+
+                </h3>
+
+                <p>
+
+                    No pressure.
+                    No judgment.
+                    Share freely without revealing your identity.
+
+                </p>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="fa-solid fa-heart"></i>
+
+                </div>
+
+                <h3>
+
+                    Appreciated
+
+                </h3>
+
+                <p>
+
+                    Your thoughts receive love through likes,
+                    not popularity.
+
+                </p>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="fa-solid fa-earth-americas"></i>
+
+                </div>
+
+                <h3>
+
+                    Explore
+
+                </h3>
+
+                <p>
+
+                    Discover honest stories,
+                    emotions,
+                    confessions,
+                    and dreams from people around the world.
+
+                </p>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="fa-solid fa-shield-heart"></i>
+
+                </div>
+
+                <h3>
+
+                    Safe Space
+
+                </h3>
+
+                <p>
+
+                    Built with empathy,
+                    kindness,
+                    and respect for everyone.
+
+                </p>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ====================================================== -->
+<!-- HOW IT WORKS -->
+<!-- ====================================================== -->
+
+<section class="steps">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <span class="section-tag">
+
+                HOW IT WORKS
+
+            </span>
+
+            <h2>
+
+                Three Simple Steps.
+
+            </h2>
+
+        </div>
+
+        <div class="steps-grid">
+
+            <div class="step">
+
+                <div class="step-number">
+
+                    1
+
+                </div>
+
+                <h3>
+
+                    Create an Account
+
+                </h3>
+
+                <p>
+
+                    Join Untold in less than a minute.
+
+                </p>
+
+            </div>
+
+            <div class="step">
+
+                <div class="step-number">
+
+                    2
+
+                </div>
+
+                <h3>
+
+                    Share Your Thoughts
+
+                </h3>
+
+                <p>
+
+                    Write anonymously about anything that's on your mind.
+
+                </p>
+
+            </div>
+
+            <div class="step">
+
+                <div class="step-number">
+
+                    3
+
+                </div>
+
+                <h3>
+
+                    Inspire Others
+
+                </h3>
+
+                <p>
+
+                    Receive appreciation and discover meaningful conversations.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ====================================================== -->
+<!-- PREVIEW -->
+<!-- ====================================================== -->
+
+<section id="preview" class="preview">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <span class="section-tag">
+
+                COMMUNITY
+
+            </span>
+
+            <h2>
+
+                Thoughts That Connect Us.
+
+            </h2>
+
+        </div>
+
+        <div class="preview-grid">
+
+            <article class="thought-preview">
+
+                <div class="preview-top">
+
+                    <span>
+
+                        💭 Thought
+
+                    </span>
+
+                    <small>
+
+                        2 min ago
+
+                    </small>
+
+                </div>
+
+                <h3>
+
+                    I finally forgave myself today.
+
+                </h3>
+
+                <p>
+
+                    Healing isn't forgetting.
+                    It's accepting what happened and choosing peace.
+
+                </p>
+
+                <div class="preview-bottom">
+
+                    <span>
+
+                        ❤️ 824
+
+                    </span>
+
+                </div>
+
+            </article>
+
+            <article class="thought-preview">
+
+                <div class="preview-top">
+
+                    <span>
+
+                        💭 Confession
+
+                    </span>
+
+                    <small>
+
+                        12 min ago
+
+                    </small>
+
+                </div>
+
+                <h3>
+
+                    I smile every day but feel lonely.
+
+                </h3>
+
+                <p>
+
+                    Sometimes pretending to be okay is more exhausting than admitting you're not.
+
+                </p>
+
+                <div class="preview-bottom">
+
+                    <span>
+
+                        ❤️ 1282
+
+                    </span>
+
+                </div>
+
+            </article>
+
+            <article class="thought-preview">
+
+                <div class="preview-top">
+
+                    <span>
+
+                        💭 Opinion
+
+                    </span>
+
+                    <small>
+
+                        28 min ago
+
+                    </small>
+
+                </div>
+
+                <h3>
+
+                    Kindness should never be rare.
+
+                </h3>
+
+                <p>
+
+                    A small act of compassion can completely change someone's day.
+
+                </p>
+
+                <div class="preview-bottom">
+
+                    <span>
+
+                        ❤️ 642
+
+                    </span>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ====================================================== -->
+<!-- ABOUT -->
+<!-- ====================================================== -->
+
+<section id="about" class="about">
+
+    <div class="container">
+
+        <div class="about-card">
+
+            <span class="section-tag">
+
+                ABOUT UNTOLD
+
+            </span>
+
+            <h2>
+
+                Every Thought Deserves a Home.
+
+            </h2>
+
+            <p>
+
+                Untold was created for the words we keep inside.
+
+                Some thoughts are too personal for social media,
+                too emotional for group chats,
+                and too important to remain unheard.
+
+                Untold is a calm,
+                welcoming community where honesty comes first.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ====================================================== -->
+<!-- CTA -->
+<!-- ====================================================== -->
+
+<section class="cta">
+
+    <div class="container">
+
+        <div class="cta-card">
+
+            <h2>
+
+                Ready To Share Your Story?
+
+            </h2>
+
+            <p>
+
+                Join thousands of people discovering that
+                sharing honestly can make all the difference.
+
+            </p>
+
+            <button id="heroStart2"
+                class="primary-btn"
+                type="button">
+
+                Get Started
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ====================================================== -->
+<!-- FOOTER -->
+<!-- ====================================================== -->
+
+<footer>
+
+    <div class="container footer-grid">
+
+        <div>
+
+            <div class="logo footer-logo">
+
+                <img src="./assets/images/logo.png" alt="">
+
+                <span>
+
+                    Untold
+
+                </span>
+
+            </div>
+
+            <p>
+
+                Every Thought Deserves a Home.
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <h4>
+
+                Platform
+
+            </h4>
+
+            <a href="#features">
+
+                Features
+
+            </a>
+
+            <a href="#preview">
+
+                Explore
+
+            </a>
+
+            <a href="#about">
+
+                About
+
+            </a>
+
+        </div>
+
+        <div>
+
+            <h4>
+
+                Legal
+
+            </h4>
+
+            <a href="#">
+
+                Privacy
+
+            </a>
+
+            <a href="#">
+
+                Terms
+
+            </a>
+
+            <a href="#">
+
+                Community
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="copyright">
+
+        © 2026 Untold. Crafted with ❤️ for honest conversations.
+
+    </div>
+
+</footer>
+
+<!-- ====================================================== -->
+<!-- LOGIN MODAL -->
+<!-- ====================================================== -->
+
+<div id="loginPage" class="auth-overlay hidden">
+
+    <div class="auth-card">
+
+        <button id="back1" class="close-btn" type="button" aria-label="Close">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+        <div class="auth-logo">
+
+            <img src="./assets/images/logo.png" alt="Untold">
+
+            <h2>
+
+                Welcome Back
+
+            </h2>
+
+            <p>
+
+                Continue your journey with Untold.
+
+            </p>
+
+        </div>
+
+        <div class="auth-form">
+
+            <label for="lemail">Email</label>
+
+            <input
+                id="lemail"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com">
+
+            <label for="lpass">Password</label>
+
+            <input
+                id="lpass"
+                type="password"
+                autocomplete="current-password"
+                placeholder="••••••••">
+
+            <button
+                id="loginBtn"
+                class="primary-btn auth-submit"
+                type="button">
+
+                Login
+
+            </button>
+
+            <p class="switch-text">
+
+                New here?
+
+                <button
+                    id="openRegister"
+                    class="text-btn"
+                    type="button">
+
+                    Create an account
+
+                </button>
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ====================================================== -->
+<!-- REGISTER MODAL -->
+<!-- ====================================================== -->
+
+<div id="registerPage" class="auth-overlay hidden">
+
+    <div class="auth-card">
+
+        <button id="back2" class="close-btn" type="button" aria-label="Close">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+        <div class="auth-logo">
+
+            <img src="./assets/images/logo.png" alt="Untold">
+
+            <h2>
+
+                Join Untold
+
+            </h2>
+
+            <p>
+
+                Every Thought Deserves a Home.
+
+            </p>
+
+        </div>
+
+        <div class="auth-form">
+
+            <label for="rname">Full Name</label>
+
+            <input
+                id="rname"
+                autocomplete="name"
+                placeholder="Aryan Vishwakarma">
+
+            <label for="rdisplay">Display Name</label>
+
+            <input
+                id="rdisplay"
+                autocomplete="off"
+                placeholder="Anonymous Owl">
+
+            <label for="remail">Email</label>
+
+            <input
+                id="remail"
+                type="email"
+                autocomplete="email"
+                placeholder="you@example.com">
+
+            <label for="rpass">Password</label>
+
+            <input
+                id="rpass"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Minimum 8 characters">
+
+            <button
+                id="registerBtn"
+                class="primary-btn auth-submit"
+                type="button">
+
+                Create Account
+
+            </button>
+
+            <p class="switch-text">
+
+                Already have an account?
+
+                <button
+                    id="openLogin"
+                    class="text-btn"
+                    type="button">
+
+                    Login
+
+                </button>
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ====================================================== -->
+<!-- DASHBOARD -->
+<!-- DON'T CHANGE ANY IDs -->
+<!-- ====================================================== -->
+
+<main id="dashboard" class="dashboard hidden">
+
+    <div class="sidebar-backdrop"></div>
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-top">
+
+            <div class="sidebar-logo">
+
+                <img src="./assets/images/logo.png" alt="">
+
+                <span>
+
+                    Untold
+
+                </span>
+
+            </div>
+
+            <button id="sidebarClose" class="icon-btn sidebar-close" type="button" aria-label="Close menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Dashboard">
+
+            <button
+                id="tabMyNotes"
+                class="nav-item active"
+                type="button">
+
+                <i class="fa-solid fa-house"></i>
+
+                <span>
+
+                    My Thoughts
+
+                </span>
+
+            </button>
+
+            <button
+                id="tabExplore"
+                class="nav-item"
+                type="button">
+
+                <i class="fa-solid fa-compass"></i>
+
+                <span>
+
+                    Explore
+
+                </span>
+
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <button
+                id="logoutBtn"
+                class="logout-btn"
+                type="button">
+
+                <i class="fa-solid fa-right-from-bracket"></i>
+
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+
+    <section class="dashboard-content">
+
+        <!-- Top Bar -->
+
+        <header class="dashboard-header">
+
+            <button id="sidebarOpen" class="icon-btn sidebar-open" type="button" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div>
+
+                <h1>
+
+                    Good Evening 👋
+
+                </h1>
+
+                <p>
+
+                    What's on your mind today?
+
+                </p>
+
+            </div>
+
+            <button
+                id="themeToggleDashboard"
+                class="icon-btn"
+                type="button"
+                aria-label="Toggle dark mode">
+
+                <i class="fa-solid fa-moon"></i>
+
+            </button>
+
+        </header>
+
+        <!-- ============================ -->
+        <!-- MY THOUGHTS -->
+        <!-- ============================ -->
+
+        <section
+            id="myNotesSection">
+
+            <!-- Edit Bar -->
+
+            <div
+                id="editBar">
+
+                <div>
+
+                    <strong>
+
+                        Editing Thought #
+
+                        <span id="editingId">
+
+                        </span>
+
+                    </strong>
+
+                </div>
+
+                <button
+                    id="cancelEditBtn"
+                    type="button">
+
+                    Cancel
+
+                </button>
+
+            </div>
+
+            <!-- Composer -->
+
+            <div class="composer" id="composer">
+
+                <h2 id="formTitle">
+
+                    Share a New Thought
+
+                </h2>
+
+                <input
+                    id="title"
+                    placeholder="Give your thought a title..."
+                    maxlength="120">
+
+                <textarea
+                    id="content"
+                    rows="7"
+                    placeholder="What's on your mind today?"></textarea>
+
+                <button
+                    id="saveBtn"
+                    class="primary-btn"
+                    type="button">
+
+                    <i class="fa-solid fa-paper-plane"></i>
+
+                    Share Thought
+
+                </button>
+
+            </div>
+
+            <!-- My Thoughts -->
+
+            <section class="thought-section">
+
+                <div class="section-head">
+
+                    <h2>
+
+                        Your Thoughts
+
+                    </h2>
+
+                </div>
+
+                <div id="notes">
+
+                    <!-- JS will insert cards -->
+
+                </div>
+
+            </section>
+
+        </section>
+
+        <!-- ============================ -->
+        <!-- EXPLORE -->
+        <!-- ============================ -->
+
+        <section
+            id="exploreSection"
+            class="hidden">
+
+            <div class="section-head">
+
+                <h2>
+
+                    Explore Thoughts
+
+                </h2>
+
+                <p>
+
+                    Read what others are sharing.
+
+                </p>
+
+            </div>
+
+            <div
+                id="exploreNotes">
+
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+<!-- ====================================================== -->
+<!-- LOADING SCREEN -->
+<!-- ====================================================== -->
+
+<div id="loadingScreen" class="loading-screen hidden">
+
+    <div class="loader-wrapper">
+
+        <div class="loader-circle"></div>
+
+        <img
+            src="./assets/images/logo.png"
+            alt="Untold">
+
+        <p>
+
+            Loading your thoughts...
+
+        </p>
+
+    </div>
+
+</div>
+
+<!-- ====================================================== -->
+<!-- TOAST -->
+<!-- ====================================================== -->
+
+<div
+    id="toast"
+    class="toast"
+    role="status"
+    aria-live="polite">
+
+    <i
+        id="toastIcon"
+        class="fa-solid fa-circle-check"></i>
+
+    <span
+        id="toastText">
+
+        Success
+
+    </span>
+
+</div>
+
+<!-- ====================================================== -->
+<!-- FLOATING ACTION BUTTON -->
+<!-- ====================================================== -->
+
+<button
+    id="fabCreate"
+    class="fab"
+    type="button"
+    aria-label="New thought">
+
+    <i class="fa-solid fa-pen"></i>
+
+</button>
+
+<!-- ====================================================== -->
+<!-- BACK TO TOP -->
+<!-- ====================================================== -->
+
+<button
+    id="backToTop"
+    class="back-to-top"
+    type="button"
+    aria-label="Back to top">
+
+    <i class="fa-solid fa-arrow-up"></i>
+
+</button>
+
+<!-- ====================================================== -->
+<!-- CONFIRM DELETE MODAL -->
+<!-- ====================================================== -->
+
+<div
+    id="deleteModal"
+    class="modal hidden">
+
+    <div class="modal-card">
+
+        <div class="modal-icon">
+
+            <i class="fa-solid fa-trash"></i>
+
+        </div>
+
+        <h2>
+
+            Delete Thought?
+
+        </h2>
+
+        <p>
+
+            This action cannot be undone.
+
+        </p>
+
+        <div class="modal-actions">
+
+            <button
+                id="cancelDelete"
+                class="ghost-btn"
+                type="button">
+
+                Cancel
+
+            </button>
+
+            <button
+                id="confirmDelete"
+                class="danger-btn"
+                type="button">
+
+                Delete
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ====================================================== -->
+<!-- EMPTY STATES -->
+<!-- ====================================================== -->
+
+<template id="emptyNotesTemplate">
+
+    <div class="empty-state">
+
+        <img
+            src="./assets/images/empty.svg"
+            alt=""
+            width="240"
+            height="200">
+
+        <h2>
+
+            No Thoughts Yet
+
+        </h2>
+
+        <p>
+
+            Your first thought is only one click away.
+
+        </p>
+
+    </div>
+
+</template>
+
+<template id="emptyExploreTemplate">
+
+    <div class="empty-state">
+
+        <img
+            src="./assets/images/explore.svg"
+            alt=""
+            width="240"
+            height="200">
+
+        <h2>
+
+            Nothing Here Yet
+
+        </h2>
+
+        <p>
+
+            Be the first person to share something meaningful.
+
+        </p>
+
+    </div>
+
+</template>
+
+<!-- ====================================================== -->
+<!-- FOOTER INFO -->
+<!-- ====================================================== -->
+
+<div class="credits">
+    Crafted with ❤️ for honest conversations.
+</div>
+
 </body>
+
 </html>
