@@ -1,4 +1,4 @@
-<img width="1917" height="908" alt="Screenshot 2026-08-01 004036" src="https://github.com/user-attachments/assets/3e582b5c-242a-4b70-a6e0-ce9b3bbce499" />
+
 <div align="center">
 
 # 🌌 Untold Frontend
