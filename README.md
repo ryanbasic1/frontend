@@ -1,3 +1,4 @@
+<img width="1917" height="908" alt="Screenshot 2026-08-01 004036" src="https://github.com/user-attachments/assets/3e582b5c-242a-4b70-a6e0-ce9b3bbce499" />
 <div align="center">
 
 # 🌌 Untold Frontend
@@ -250,3 +251,23 @@ Licensed under the MIT License.
 ⭐ If you like this project, please consider giving it a star!
 
 </div>
+
+# SOME IMAGES ❤️❤️
+PLZ IF BACKEND TAKES TIMES TO START WAIT A SEC!! THANK U
+LINK TO VISIT ===== src = "https://frontend-one-theta-tznvtxa4h7.vercel.app/" =====
+
+
+
+<img width="347" height="562" alt="Screenshot 2026-08-01 004059" src="https://github.com/user-attachments/assets/40a21ad6-ad41-4576-be60-d5a717a4ff33" />
+<img width="1917" height="936" alt="Screenshot 2026-08-01 004139" src="https://github.com/user-attachments/assets/7b943ab5-5f5e-447e-9d62-36683208cabb" />
+<img width="1917" height="907" alt="Screenshot 2026-08-01 004151" src="https://github.com/user-attachments/assets/04d23e8c-4f45-4746-aff2-38d95eff5090" />
+<img width="1917" height="936" alt="Screenshot 2026-08-01 004139" src="https://github.com/user-attachments/assets/d181d33f-5a40-43b1-8090-cc92e032d351" />
+<img width="361" height="707" alt="Screenshot 2026-08-01 004109" src="https://github.com/user-attachments/assets/ee6d2e33-f3c8-41f1-b62c-5e8687488b8c" />
+<img width="347" height="562" alt="Screenshot 2026-08-01 004059" src="https://github.com/user-attachments/assets/f9b0aa41-d5c6-4fff-97d7-e8459392768b" />
+
+
+
+
+
+
+
