@@ -42,12 +42,12 @@
     <!-- CSS -->
 
     <link rel="stylesheet"
-        href="style.css">
+        href="style.css?v=2">
 
     <!-- JS -->
 
     <script defer
-        src="script.js"></script>
+        src="script.js?v=2"></script>
 
 </head>
 
@@ -488,6 +488,32 @@
                     Built with empathy,
                     kindness,
                     and respect for everyone.
+
+                </p>
+
+            </article>
+
+            <article class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="fa-solid fa-comment-medical"></i>
+
+                </div>
+
+                <h3>
+
+                    AI Calming Companion
+
+                    <span class="new-badge">New</span>
+
+                </h3>
+
+                <p>
+
+                    Feeling overwhelmed? Once you're logged in,
+                    a gentle AI companion is one tap away, ready to
+                    listen anytime you need to talk things through.
 
                 </p>
 
@@ -1049,7 +1075,7 @@
             <input
                 id="rname"
                 autocomplete="name"
-                placeholder="Aryan Vishwakarma">
+                placeholder="JHON DEV">
 
             <label for="rdisplay">Display Name</label>
 
@@ -1355,6 +1381,95 @@
     </section>
 
 </main>
+
+
+<!-- ====================================================== -->
+<!-- AI CALMING COMPANION -->
+<!-- Shown only after the user logs in -->
+<!-- ====================================================== -->
+
+<div id="aiBot" class="ai-bot hidden" aria-label="Open AI calming companion">
+    <div class="ai-bot-pulse"></div>
+    <div class="ai-bot-icon">
+        <i class="fa-solid fa-heart"></i>
+    </div>
+</div>
+
+<div id="aiChat" class="ai-chat hidden" role="dialog" aria-label="AI calming companion">
+
+    <div class="ai-chat-header">
+
+        <div class="ai-chat-title">
+            <div class="ai-chat-avatar">
+                <i class="fa-solid fa-heart"></i>
+            </div>
+
+            <div>
+                <h3>Calm Companion</h3>
+                <span>
+                    <span class="ai-online-dot"></span>
+                    Here to listen
+                </span>
+            </div>
+        </div>
+
+        <button
+            id="aiClose"
+            class="ai-close"
+            type="button"
+            aria-label="Close AI companion">
+
+            <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+    </div>
+
+
+    <div
+        id="aiMessages"
+        class="ai-messages"
+        aria-live="polite">
+
+        <!-- JavaScript inserts messages here -->
+
+    </div>
+
+
+    <!-- Suggested thought from the user's own thoughts -->
+
+    <div
+        id="aiThought"
+        class="ai-thought hidden">
+
+        <!-- JavaScript inserts the suggested thought here -->
+
+    </div>
+
+
+    <div class="ai-chat-input-area">
+
+        <textarea
+            id="aiInput"
+            rows="1"
+            maxlength="2000"
+            placeholder="Tell me what's on your mind..."
+            aria-label="Message your AI companion"></textarea>
+
+        <button
+            id="aiSend"
+            class="ai-send"
+            type="button"
+            aria-label="Send message">
+
+            <i class="fa-solid fa-paper-plane"></i>
+
+        </button>
+
+    </div>
+
+</div>
+
 
 <!-- ====================================================== -->
 <!-- LOADING SCREEN -->
